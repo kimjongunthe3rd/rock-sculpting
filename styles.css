@@ -1,0 +1,857 @@
+/* ============================================
+   Rock Carving Challenge - True 3D Edition
+   Three.js WebGL Styles
+   ============================================ */
+
+:root {
+    --stone-dark: #2c2420;
+    --stone-medium: #4a3f35;
+    --stone-light: #6d5c4d;
+    --stone-surface: #8b7355;
+    --gold-accent: #d4a853;
+    --gold-bright: #f5c563;
+    --cream: #f5e6d3;
+    --cream-light: #fff8f0;
+    --success: #4ade80;
+    --error: #f87171;
+    --shadow-color: rgba(0, 0, 0, 0.3);
+    --font-display: 'Cinzel', serif;
+    --font-body: 'Inter', sans-serif;
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 1rem;
+    --spacing-md: 1.5rem;
+    --spacing-lg: 2rem;
+    --spacing-xl: 3rem;
+    --transition-fast: 0.2s ease;
+    --transition-medium: 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-body);
+    background: linear-gradient(135deg, var(--stone-dark) 0%, #1a1512 100%);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.background-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:
+        radial-gradient(circle at 20% 80%, rgba(212, 168, 83, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(212, 168, 83, 0.05) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.screen {
+    display: none;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+}
+
+.screen.active {
+    display: flex;
+    flex-direction: column;
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+}
+
+.logo-container {
+    margin-bottom: var(--spacing-xl);
+}
+
+.rock-icon {
+    font-size: 5rem;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 10px 20px var(--shadow-color));
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.game-title {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-accent) 0%, var(--gold-bright) 50%, var(--gold-accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.05em;
+    margin-top: var(--spacing-sm);
+}
+
+.tagline {
+    font-size: 1.1rem;
+    color: var(--stone-surface);
+    margin-top: var(--spacing-xs);
+}
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    width: 100%;
+    max-width: 300px;
+}
+
+.decorative-rocks {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    top: 0;
+    left: 0;
+}
+
+.floating-rock {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0.3;
+    animation: floatRock 6s ease-in-out infinite;
+}
+
+.rock-1 {
+    top: 15%;
+    left: 10%;
+}
+
+.rock-2 {
+    top: 70%;
+    right: 15%;
+    font-size: 1.5rem;
+}
+
+.rock-3 {
+    top: 40%;
+    right: 10%;
+}
+
+@keyframes floatRock {
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-20px) rotate(5deg);
+    }
+}
+
+/* Buttons */
+.btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: none;
+    border-radius: 12px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left var(--transition-medium);
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--gold-accent) 0%, var(--gold-bright) 100%);
+    color: var(--stone-dark);
+    box-shadow: 0 4px 15px rgba(212, 168, 83, 0.4);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212, 168, 83, 0.5);
+}
+
+.btn-secondary {
+    background: var(--stone-medium);
+    color: var(--cream);
+    border: 2px solid var(--stone-light);
+}
+
+.btn-secondary:hover {
+    background: var(--stone-light);
+    border-color: var(--gold-accent);
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--cream);
+    border: 1px solid var(--stone-light);
+}
+
+.btn-ghost:hover {
+    background: var(--stone-medium);
+    border-color: var(--gold-accent);
+}
+
+.btn-small {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 0.9rem;
+}
+
+.btn-large {
+    padding: var(--spacing-md) var(--spacing-lg);
+    font-size: 1.1rem;
+}
+
+.btn-icon {
+    font-size: 1.2em;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-md);
+}
+
+.modal.active {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    background: linear-gradient(145deg, var(--stone-medium) 0%, var(--stone-dark) 100%);
+    border-radius: 20px;
+    padding: var(--spacing-lg);
+    max-width: 500px;
+    width: 100%;
+    position: relative;
+    border: 1px solid var(--stone-light);
+}
+
+.modal-close {
+    position: absolute;
+    top: var(--spacing-sm);
+    right: var(--spacing-sm);
+    background: none;
+    border: none;
+    color: var(--cream);
+    font-size: 1.5rem;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.modal-close:hover {
+    opacity: 1;
+}
+
+.modal-content h2 {
+    font-family: var(--font-display);
+    color: var(--gold-accent);
+    margin-bottom: var(--spacing-md);
+}
+
+.instructions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.instruction-step {
+    display: flex;
+    gap: var(--spacing-sm);
+    text-align: left;
+}
+
+.step-number {
+    width: 32px;
+    height: 32px;
+    background: var(--gold-accent);
+    color: var(--stone-dark);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.step-content h3 {
+    font-size: 1rem;
+    color: var(--cream);
+    margin-bottom: 4px;
+}
+
+.step-content p {
+    font-size: 0.9rem;
+    color: var(--stone-surface);
+}
+
+/* Word Screen */
+.screen-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--gold-accent);
+    margin-bottom: var(--spacing-xs);
+}
+
+.screen-subtitle {
+    color: var(--stone-surface);
+    margin-bottom: var(--spacing-lg);
+}
+
+.word-card {
+    background: linear-gradient(145deg, var(--stone-medium) 0%, var(--stone-dark) 100%);
+    border-radius: 20px;
+    padding: var(--spacing-xl);
+    width: 100%;
+    max-width: 350px;
+    border: 2px solid var(--stone-light);
+    cursor: pointer;
+    transition: all var(--transition-medium);
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.word-card:hover {
+    border-color: var(--gold-accent);
+    box-shadow: 0 10px 40px rgba(212, 168, 83, 0.2);
+}
+
+.word-hidden,
+.word-revealed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.word-hidden span {
+    font-size: 3rem;
+}
+
+.word-hidden p {
+    color: var(--stone-surface);
+}
+
+.word-revealed {
+    display: none;
+}
+
+.word-revealed span {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+    letter-spacing: 0.1em;
+}
+
+.word-card.revealed .word-hidden {
+    display: none;
+}
+
+.word-card.revealed .word-revealed {
+    display: flex;
+    animation: popIn 0.3s ease;
+}
+
+@keyframes popIn {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.word-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-lg);
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* Carving Header */
+.carving-header,
+.guessing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--stone-dark);
+    border-bottom: 1px solid var(--stone-light);
+}
+
+.header-left,
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.header-center {
+    display: flex;
+    align-items: center;
+}
+
+.mode-indicator {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gold-bright);
+    background: var(--stone-medium);
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--stone-light);
+}
+
+.current-word-label {
+    color: var(--stone-surface);
+    font-size: 0.9rem;
+}
+
+.current-word {
+    font-family: var(--font-display);
+    color: var(--gold-accent);
+    font-weight: 600;
+}
+
+.timer {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--gold-bright);
+    font-weight: 700;
+    display: none;
+    /* Hide timer - no time limit */
+}
+
+.timer.warning {
+    color: var(--error);
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* 3D Canvas Container */
+.canvas-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: radial-gradient(ellipse at center, #1f1915 0%, #0a0807 100%);
+    min-height: 400px;
+}
+
+.canvas-container canvas {
+    display: block;
+    cursor: crosshair;
+    border-radius: 8px;
+}
+
+.canvas-instructions {
+    position: absolute;
+    bottom: var(--spacing-sm);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(44, 36, 32, 0.95);
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    color: var(--stone-surface);
+    pointer-events: none;
+    border: 1px solid var(--stone-light);
+    white-space: nowrap;
+}
+
+/* Tool Panel */
+.tool-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: linear-gradient(180deg, var(--stone-dark) 0%, #1a1512 100%);
+    border-top: 1px solid var(--stone-light);
+}
+
+.tool-row {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.tool-section {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.action-section {
+    margin-left: auto;
+}
+
+.tool-label {
+    color: var(--stone-surface);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    min-width: 35px;
+}
+
+.tool-buttons,
+.mode-buttons {
+    display: flex;
+    gap: 4px;
+}
+
+.tool-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--stone-light);
+    background: var(--stone-medium);
+    color: var(--cream);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    min-width: 52px;
+}
+
+.tool-btn:hover {
+    border-color: var(--gold-accent);
+    background: var(--stone-light);
+}
+
+.tool-btn.active {
+    background: linear-gradient(135deg, var(--gold-accent) 0%, var(--gold-bright) 100%);
+    color: var(--stone-dark);
+    border-color: var(--gold-bright);
+}
+
+.tool-icon {
+    font-size: 1rem;
+}
+
+.tool-name {
+    font-size: 0.55rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.chisel-sizes {
+    display: flex;
+    gap: 4px;
+}
+
+.chisel-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 2px solid var(--stone-light);
+    background: var(--stone-medium);
+    color: var(--cream);
+    font-weight: 600;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chisel-btn:hover {
+    border-color: var(--gold-accent);
+}
+
+.chisel-btn.active {
+    background: var(--gold-accent);
+    color: var(--stone-dark);
+    border-color: var(--gold-bright);
+}
+
+/* Other Screens */
+.transition-icon {
+    font-size: 6rem;
+    animation: shake 0.5s ease-in-out infinite;
+}
+
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: rotate(-5deg);
+    }
+
+    50% {
+        transform: rotate(5deg);
+    }
+}
+
+.guessing-label {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--gold-accent);
+}
+
+.guess-panel {
+    padding: var(--spacing-md);
+    background: var(--stone-dark);
+    border-top: 1px solid var(--stone-light);
+}
+
+.guess-input-container {
+    display: flex;
+    gap: var(--spacing-xs);
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+#guess-input {
+    flex: 1;
+    padding: var(--spacing-sm);
+    border: 2px solid var(--stone-light);
+    border-radius: 10px;
+    background: var(--stone-medium);
+    color: var(--cream);
+    font-size: 1rem;
+    outline: none;
+}
+
+#guess-input:focus {
+    border-color: var(--gold-accent);
+}
+
+#guess-input::placeholder {
+    color: var(--stone-surface);
+}
+
+.guess-feedback {
+    text-align: center;
+    margin-top: var(--spacing-sm);
+    font-weight: 600;
+    min-height: 24px;
+}
+
+.guess-feedback.correct {
+    color: var(--success);
+}
+
+.guess-feedback.wrong {
+    color: var(--error);
+    animation: shake 0.3s ease-in-out;
+}
+
+.attempts-left {
+    text-align: center;
+    margin-top: var(--spacing-xs);
+    color: var(--stone-surface);
+    font-size: 0.9rem;
+}
+
+.result-icon {
+    font-size: 5rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.result-title {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    margin-bottom: var(--spacing-xs);
+}
+
+.result-title.win {
+    color: var(--success);
+}
+
+.result-title.lose {
+    color: var(--error);
+}
+
+.result-message {
+    color: var(--stone-surface);
+    margin-bottom: var(--spacing-lg);
+}
+
+.result-word-reveal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin-bottom: var(--spacing-md);
+}
+
+.reveal-label {
+    color: var(--stone-surface);
+    font-size: 0.9rem;
+}
+
+.reveal-word {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--gold-bright);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.result-sculpture {
+    margin-bottom: var(--spacing-lg);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--stone-light);
+    display: flex;
+    justify-content: center;
+}
+
+.result-sculpture canvas {
+    display: block;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+    .tool-row {
+        justify-content: center;
+    }
+
+    .tool-section {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .action-section {
+        width: 100%;
+        justify-content: center;
+        margin: var(--spacing-xs) 0 0 0;
+    }
+
+    .carving-header {
+        flex-wrap: wrap;
+        gap: var(--spacing-xs);
+    }
+
+    .header-center {
+        order: -1;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .canvas-container {
+        min-height: 300px;
+    }
+
+    .canvas-instructions {
+        font-size: 0.65rem;
+        padding: 4px 10px;
+    }
+}
+
+@media (max-width: 500px) {
+    .game-title {
+        font-size: 1.8rem;
+    }
+
+    .tool-label {
+        display: none;
+    }
+
+    .chisel-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 0.65rem;
+    }
+
+    .tool-btn {
+        min-width: 45px;
+        padding: 5px 7px;
+    }
+
+    .tool-icon {
+        font-size: 0.9rem;
+    }
+
+    .tool-name {
+        font-size: 0.5rem;
+    }
+}

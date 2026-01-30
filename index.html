@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Carving Challenge - 3D Edition</title>
+    <meta name="description"
+        content="A creative multiplayer game where one player carves a 3D rock sculpture and another player guesses what it is!">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Three-mesh-bvh for spatial acceleration -->
+    <script src="https://unpkg.com/three-mesh-bvh@0.5.23/build/index.umd.cjs"></script>
+</head>
+
+<body>
+    <div class="background-overlay"></div>
+
+    <!-- Main Menu Screen -->
+    <div id="menu-screen" class="screen active">
+        <div class="container">
+            <div class="logo-container">
+                <div class="rock-icon">🗿</div>
+                <h1 class="game-title">Rock Carving Challenge</h1>
+                <p class="tagline">True 3D Edition • Sculpt. Rotate. Guess!</p>
+            </div>
+
+            <div class="menu-buttons">
+                <button id="start-carving-btn" class="btn btn-primary">
+                    <span class="btn-icon">🔨</span>
+                    <span>Start Carving</span>
+                </button>
+                <button id="how-to-play-btn" class="btn btn-secondary">
+                    <span class="btn-icon">📖</span>
+                    <span>How to Play</span>
+                </button>
+            </div>
+
+            <div class="decorative-rocks">
+                <div class="floating-rock rock-1">🪨</div>
+                <div class="floating-rock rock-2">💎</div>
+                <div class="floating-rock rock-3">🗿</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How to Play Modal -->
+    <div id="how-to-play-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="close-modal">&times;</button>
+            <h2>How to Play</h2>
+            <div class="instructions">
+                <div class="instruction-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Get Your Word</h3>
+                        <p>The sculptor receives a secret word to carve.</p>
+                    </div>
+                </div>
+                <div class="instruction-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Carve in 3D</h3>
+                        <p>Click to carve, drag to rotate. Sculpt your masterpiece from any angle!</p>
+                    </div>
+                </div>
+                <div class="instruction-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Pass to Guesser</h3>
+                        <p>When done, pass the device to the other player.</p>
+                    </div>
+                </div>
+                <div class="instruction-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Guess the Sculpture</h3>
+                        <p>The guesser rotates and examines the 3D rock to guess what was carved!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Word Reveal Screen (for sculptor) -->
+    <div id="word-screen" class="screen">
+        <div class="container">
+            <h2 class="screen-title">Your Secret Word</h2>
+            <p class="screen-subtitle">Carve this into the 3D rock. Don't let the guesser see!</p>
+
+            <div class="word-card">
+                <div class="word-hidden" id="word-hidden">
+                    <span>🔒</span>
+                    <p>Tap to reveal</p>
+                </div>
+                <div class="word-revealed" id="word-revealed">
+                    <span id="secret-word">STAR</span>
+                </div>
+            </div>
+
+            <div class="word-actions">
+                <button id="new-word-btn" class="btn btn-secondary">
+                    <span class="btn-icon">🔄</span>
+                    <span>New Word</span>
+                </button>
+                <button id="start-sculpting-btn" class="btn btn-primary">
+                    <span class="btn-icon">🪨</span>
+                    <span>Start Sculpting</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carving Screen -->
+    <div id="carving-screen" class="screen">
+        <div class="carving-header">
+            <div class="header-left">
+                <span class="current-word-label">Your word:</span>
+                <span class="current-word" id="current-word">STAR</span>
+            </div>
+            <div class="header-center">
+                <span class="mode-indicator" id="mode-indicator">🔨 Carve Mode</span>
+            </div>
+            <div class="header-right" style="display: none;">
+                <span class="timer" id="carving-timer">2:00</span>
+            </div>
+        </div>
+
+        <div class="canvas-container" id="carving-container">
+            <!-- Three.js canvas will be inserted here -->
+            <div class="canvas-instructions">
+                <p>Click to carve • Right-click/Two-finger drag to rotate • Scroll to zoom</p>
+            </div>
+        </div>
+
+        <div class="tool-panel">
+            <div class="tool-row">
+                <!-- Mode Toggle -->
+                <div class="tool-section">
+                    <span class="tool-label">Mode</span>
+                    <div class="tool-buttons mode-buttons">
+                        <button class="tool-btn active" data-mode="carve" title="Carve Mode">
+                            <span class="tool-icon">⛏️</span>
+                            <span class="tool-name">Carve</span>
+                        </button>
+                        <button class="tool-btn" data-mode="rotate" title="Rotate Mode">
+                            <span class="tool-icon">🔄</span>
+                            <span class="tool-name">Rotate</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tool Type Selection -->
+                <div class="tool-section">
+                    <span class="tool-label">Tool</span>
+                    <div class="tool-buttons">
+                        <button class="tool-btn active" data-tool="chisel" title="Chisel - Chip away stone">
+                            <span class="tool-icon">⛏️</span>
+                            <span class="tool-name">Chisel</span>
+                        </button>
+                        <button class="tool-btn" data-tool="hammer" title="Hammer - Larger removal">
+                            <span class="tool-icon">🔨</span>
+                            <span class="tool-name">Hammer</span>
+                        </button>
+                        <button class="tool-btn" data-tool="drill" title="Drill - Deep holes">
+                            <span class="tool-icon">🔧</span>
+                            <span class="tool-name">Drill</span>
+                        </button>
+                        <button class="tool-btn" data-tool="saw" title="Saw - Slice off large chunks">
+                            <span class="tool-icon">🪚</span>
+                            <span class="tool-name">Saw</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Size Selection -->
+                <div class="tool-section">
+                    <span class="tool-label">Size</span>
+                    <div class="chisel-sizes">
+                        <button class="chisel-btn" data-size="0.05">XS</button>
+                        <button class="chisel-btn active" data-size="0.1">S</button>
+                        <button class="chisel-btn" data-size="0.18">M</button>
+                        <button class="chisel-btn" data-size="0.28">L</button>
+                        <button class="chisel-btn" data-size="0.4">XL</button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="tool-section action-section">
+                    <button id="undo-btn" class="btn btn-small btn-ghost" title="Undo last action">
+                        <span>↩ Undo</span>
+                    </button>
+                    <button id="reshape-btn" class="btn btn-small btn-ghost"
+                        title="Smooth and reshape the entire sculpture">
+                        <span>✨ Reshape</span>
+                    </button>
+                    <button id="reset-rock-btn" class="btn btn-small btn-secondary">
+                        <span>↺ Reset</span>
+                    </button>
+                    <button id="done-carving-btn" class="btn btn-small btn-primary">
+                        <span>Done ✓</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transition Screen -->
+    <div id="transition-screen" class="screen">
+        <div class="container">
+            <div class="transition-icon">🙈</div>
+            <h2 class="screen-title">Pass to Guesser!</h2>
+            <p class="screen-subtitle">The sculptor has finished their 3D masterpiece. Hand over the device!</p>
+            <button id="start-guessing-btn" class="btn btn-primary btn-large">
+                <span class="btn-icon">👀</span>
+                <span>I'm Ready to Guess!</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Guessing Screen -->
+    <div id="guessing-screen" class="screen">
+        <div class="guessing-header">
+            <span class="guessing-label">What did they carve? (Drag to rotate)</span>
+            <span class="timer" id="guessing-timer" style="display: none;">1:00</span>
+        </div>
+
+        <div class="canvas-container" id="guessing-container">
+            <!-- Three.js canvas will be inserted here -->
+        </div>
+
+        <div class="guess-panel">
+            <div class="guess-input-container">
+                <input type="text" id="guess-input" placeholder="Type your guess..." autocomplete="off">
+                <button id="submit-guess-btn" class="btn btn-primary">
+                    <span>Guess!</span>
+                </button>
+            </div>
+            <div class="guess-feedback" id="guess-feedback"></div>
+            <div class="attempts-left">
+                Attempts left: <span id="attempts-count">3</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="screen">
+        <div class="container">
+            <div class="result-icon" id="result-icon">🎉</div>
+            <h2 class="result-title" id="result-title">Amazing!</h2>
+            <p class="result-message" id="result-message">The guesser got it right!</p>
+
+            <div class="result-word-reveal">
+                <span class="reveal-label">The word was:</span>
+                <span class="reveal-word" id="reveal-word">STAR</span>
+            </div>
+
+            <div class="result-sculpture" id="result-container">
+                <!-- Three.js result view -->
+            </div>
+
+            <button id="play-again-btn" class="btn btn-primary btn-large">
+                <span class="btn-icon">🔄</span>
+                <span>Play Again</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="words.js"></script>
+    <script src="game.js"></script>
+</body>
+
+</html>
